@@ -1,0 +1,106 @@
+R3-DHCP
+
+enable
+configure terminal
+no ip domain-lookup
+
+hostname R3-DHCP
+banner motd #Acceso restringido - Ignacio Peralta - 2026-0529#
+
+interface gi0/0/0 
+description Conectado hacia R1
+ip address 5.29.75.101 255.255.255.252
+no shutdown
+exit
+
+interface gi0/1/0
+description Conectado hacia R2
+ip address 5.29.75.105 255.255.255.252
+no shutdown
+exit
+
+interface gi0/2/0
+description Conectado hacia ISP
+ip address 209.165.200.225 255.255.255.248
+no shutdown
+exit 
+
+service dhcp
+
+ip dhcp excluded-address 5.29.74.129 5.29.74.132
+ip dhcp excluded-address 5.29.74.1
+ip dhcp excluded-address 5.29.75.1
+ip dhcp excluded-address 5.29.75.65
+ip dhcp excluded-address 5.29.72.1 5.29.72.10
+ip dhcp excluded-address 5.29.64.1 5.29.64.3
+ip dhcp excluded-address 5.29.75.33 5.29.75.35
+ip dhcp excluded-address 5.29.75.113 5.29.75.117
+
+ip dhcp pool SERVIDORES
+network 5.29.74.128 255.255.255.128
+default-router 5.29.74.129
+dns-server 5.29.74.131
+exit
+
+ip dhcp pool EMPLEADOS
+network 5.29.74.0 255.255.255.128
+default-router 5.29.74.1
+dns-server 5.29.74.131
+exit
+
+ip dhcp pool FINANZAS
+network 5.29.75.0 255.255.255.224
+default-router 5.29.75.1
+dns-server 5.29.74.131
+exit
+
+ip dhcp pool TI
+network 5.29.75.64 255.255.255.224
+default-router 5.29.75.65
+dns-server 5.29.74.131
+exit
+
+ip dhcp pool WIFI
+network 5.29.72.0 255.255.254.0
+default-router 5.29.72.1
+dns-server 5.29.74.131
+exit
+
+ip dhcp pool DOCENTES
+network 5.29.64.0 255.255.248.0
+default-router 5.29.64.1
+dns-server 5.29.74.131
+exit
+
+ip dhcp pool ACADEMICOS
+network 5.29.75.32 255.255.255.224
+default-router 5.29.75.33
+dns-server 5.29.74.131
+exit
+
+ip dhcp pool ADMIN
+network 5.29.75.112 255.255.255.240
+default-router 5.29.75.113
+dns-server 5.29.74.131
+exit
+
+ip route 5.29.74.128 255.255.255.128 5.29.75.98
+ip route 5.29.74.0 255.255.255.128 5.29.75.98
+ip route 5.29.75.0 255.255.255.224 5.29.75.98
+ip route 5.29.75.64 255.255.255.224 5.29.75.98
+ip route 5.29.72.0 255.255.254.0 5.29.75.98
+
+ip route 5.29.64.0 255.255.248.0 5.29.75.106
+ip route 5.29.64.0 255.255.248.0 5.29.75.102 10
+
+ip route 5.29.75.32 255.255.255.224 5.29.75.106
+ip route 5.29.75.32 255.255.255.224 5.29.75.102 10
+
+ip route 5.29.75.112 255.255.255.240 5.29.75.106 
+ip route 5.29.75.112 255.255.255.240 5.29.75.102 10
+
+ip route 0.0.0.0 0.0.0.0 209.165.200.226
+
+end
+write memory
+

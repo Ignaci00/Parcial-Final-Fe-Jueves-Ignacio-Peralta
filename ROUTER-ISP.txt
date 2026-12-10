@@ -1,0 +1,24 @@
+ROUTER-ISP
+
+enable
+configure terminal
+no ip domain-lookup
+hostname ISP
+banner motd #Acceso restringido - Ignacio Peralta - 2026-0529#
+
+interface g0/0
+description Conectado hacia Server Google
+ip address 8.8.8.1 255.255.255.0
+no shutdown
+exit
+
+interface g0/0/0
+description Conectado hacia R3-DHCP
+ip addres 209.165.200.226 255.255.255.248
+no shutdown
+exit
+
+ip route 5.29.0.0 255.255.0.0 209.165.200.225
+
+end
+write memory
