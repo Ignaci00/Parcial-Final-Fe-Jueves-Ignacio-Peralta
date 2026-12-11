@@ -1,5 +1,5 @@
 R3-DHCP
-
+# Configuración inicial del router R3-DHCP
 enable
 configure terminal
 no ip domain-lookup
@@ -7,26 +7,38 @@ no ip domain-lookup
 hostname R3-DHCP
 banner motd #Acceso restringido - Ignacio Peralta - 2026-0529#
 
-interface gi0/0/0 
+# Configuración del enlace hacia R1
+interface gi0/0/0
 description Conectado hacia R1
 ip address 5.29.75.101 255.255.255.252
 no shutdown
 exit
 
+# Configuración del enlace hacia R2
 interface gi0/1/0
 description Conectado hacia R2
 ip address 5.29.75.105 255.255.255.252
 no shutdown
 exit
 
+# Configuración del enlace hacia SMC1
 interface gi0/2/0
+description Conectado hacia SMC1
+ip address 5.29.75.97 255.255.255.252
+no shutdown
+exit
+
+# Configuración del enlace hacia ISP
+interface gi0/3/0
 description Conectado hacia ISP
 ip address 209.165.200.225 255.255.255.248
 no shutdown
-exit 
+exit
 
+# Activación del servicio DHCP
 service dhcp
 
+# Exclusión de direcciones IP reservadas para dispositivos de red
 ip dhcp excluded-address 5.29.74.129 5.29.74.132
 ip dhcp excluded-address 5.29.74.1
 ip dhcp excluded-address 5.29.75.1
@@ -35,72 +47,84 @@ ip dhcp excluded-address 5.29.72.1 5.29.72.10
 ip dhcp excluded-address 5.29.64.1 5.29.64.3
 ip dhcp excluded-address 5.29.75.33 5.29.75.35
 ip dhcp excluded-address 5.29.75.113 5.29.75.117
+ip dhcp excluded-address 5.29.75.93 5.29.75.94
 
+# Configuración DHCP para la VLAN de Servidores
 ip dhcp pool SERVIDORES
 network 5.29.74.128 255.255.255.128
 default-router 5.29.74.129
 dns-server 5.29.74.131
 exit
 
+# Configuración DHCP para la VLAN de Empleados
 ip dhcp pool EMPLEADOS
 network 5.29.74.0 255.255.255.128
 default-router 5.29.74.1
 dns-server 5.29.74.131
 exit
 
+# Configuración DHCP para la VLAN de Finanzas
 ip dhcp pool FINANZAS
 network 5.29.75.0 255.255.255.224
 default-router 5.29.75.1
 dns-server 5.29.74.131
 exit
 
+# Configuración DHCP para la VLAN de TI
 ip dhcp pool TI
 network 5.29.75.64 255.255.255.224
 default-router 5.29.75.65
 dns-server 5.29.74.131
 exit
 
+# Configuración DHCP para la red WIFI
 ip dhcp pool WIFI
 network 5.29.72.0 255.255.254.0
 default-router 5.29.72.1
 dns-server 5.29.74.131
 exit
 
+# Configuración DHCP para la VLAN de Docentes y Estudiantes
 ip dhcp pool DOCENTES
 network 5.29.64.0 255.255.248.0
 default-router 5.29.64.1
 dns-server 5.29.74.131
 exit
 
+# Configuración DHCP para la VLAN de Academicos
 ip dhcp pool ACADEMICOS
 network 5.29.75.32 255.255.255.224
 default-router 5.29.75.33
 dns-server 5.29.74.131
 exit
 
+# Configuración DHCP para la VLAN Administrativa
 ip dhcp pool ADMIN
 network 5.29.75.112 255.255.255.240
 default-router 5.29.75.113
 dns-server 5.29.74.131
 exit
 
+# Configuración de rutas estáticas hacia las redes de SMC1
 ip route 5.29.74.128 255.255.255.128 5.29.75.98
 ip route 5.29.74.0 255.255.255.128 5.29.75.98
 ip route 5.29.75.0 255.255.255.224 5.29.75.98
 ip route 5.29.75.64 255.255.255.224 5.29.75.98
 ip route 5.29.72.0 255.255.254.0 5.29.75.98
 
+# Rutas principales hacia R2 y rutas de respaldo hacia R1
 ip route 5.29.64.0 255.255.248.0 5.29.75.106
 ip route 5.29.64.0 255.255.248.0 5.29.75.102 10
 
 ip route 5.29.75.32 255.255.255.224 5.29.75.106
 ip route 5.29.75.32 255.255.255.224 5.29.75.102 10
 
-ip route 5.29.75.112 255.255.255.240 5.29.75.106 
+ip route 5.29.75.112 255.255.255.240 5.29.75.106
 ip route 5.29.75.112 255.255.255.240 5.29.75.102 10
 
+# Configuración de la ruta predeterminada hacia ISP
 ip route 0.0.0.0 0.0.0.0 209.165.200.226
 
+# Guardamos la configuración realizada
 end
 write memory
-
