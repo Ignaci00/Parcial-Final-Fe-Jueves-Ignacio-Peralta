@@ -1,9 +1,12 @@
-SW1 
+SW1
+# Configuración inicial del switch SW1
 enable
 configure terminal
 no ip domain-lookup
 hostname SW1
 banner motd #Acceso restringido - Ignacio Peralta - 2026-0529#
+
+# Creación y asignación de nombres a las VLANs
 vlan 300
 name Docentes/Estudiantes
 exit
@@ -16,6 +19,7 @@ vlan 999
 name Admin/Nativa
 exit
 
+# Configuración y seguridad de los puertos de la VLAN 300
 interface range FastEthernet0/6 , FastEthernet0/20
 switchport mode access
 switchport access vlan 300
@@ -26,6 +30,7 @@ spanning-tree portfast
 spanning-tree bpduguard enable
 exit
 
+# Configuración y seguridad de los puertos de la VLAN 500
 interface range FastEthernet0/9 , FastEthernet0/17
 switchport mode access
 switchport access vlan 500
@@ -36,6 +41,7 @@ spanning-tree portfast
 spanning-tree bpduguard enable
 exit
 
+# Configuración del enlace troncal hacia R1
 interface GigabitEthernet0/1
 switchport mode trunk
 switchport trunk native vlan 999
@@ -45,6 +51,7 @@ ip dhcp snooping trust
 ip arp inspection trust
 exit
 
+# Configuración de EtherChannel mediante LACP hacia SW2
 interface range FastEthernet0/23 - 24
 switchport mode trunk
 switchport trunk native vlan 999
@@ -55,6 +62,7 @@ ip arp inspection trust
 channel-group 1 mode active
 exit
 
+# Configuración del enlace lógico Port-channel 1
 interface Port-channel1
 switchport mode trunk
 switchport trunk native vlan 999
@@ -62,12 +70,16 @@ switchport trunk allowed vlan 300,500,999
 switchport nonegotiate
 exit
 
+# Configuración de la VLAN administrativa
 interface Vlan999
 ip address 5.29.75.116 255.255.255.240
 no shutdown
 exit
 
+# Configuración de la puerta de enlace predeterminada
 ip default-gateway 5.29.75.113
+
+# Desactivación de los puertos que no se utilizan
 interface range FastEthernet0/1 - 5 , FastEthernet0/7 - 8 , FastEthernet0/10 - 16 , FastEthernet0/18 - 19 , FastEthernet0/21 - 22
 shutdown
 exit
@@ -76,18 +88,11 @@ interface GigabitEthernet0/2
 shutdown
 exit
 
-end
-write memory
-
-
-
-____________________
-____________________
-
-enable
-configure terminal
+# Activación de la protección DHCP Snooping
 ip dhcp snooping vlan 300,500,999
 no ip dhcp snooping information option
 ip dhcp snooping
+
+# Guardamos la configuración realizada
 end
 write memory
