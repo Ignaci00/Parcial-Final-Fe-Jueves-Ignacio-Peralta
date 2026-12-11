@@ -1,3 +1,4 @@
+R2
 # Configuración inicial del router R2
 enable
 configure terminal
