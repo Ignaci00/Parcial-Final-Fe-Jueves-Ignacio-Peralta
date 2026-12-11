@@ -1,15 +1,19 @@
 R1
+# Configuración inicial del router R1
 enable
 configure terminal
 no ip domain-lookup
+
 hostname R1
 banner motd #Acceso restringido - Ignacio Peralta - 2026-0529#
 
+# Activación de la interfaz conectada hacia SW1
 interface gi0/0
 description Conectado hacia SW1
 no shutdown
 exit
 
+# Configuración de la VLAN 300, HSRP y DHCP Relay
 interface gi0/0.300
 encapsulation dot1Q 300
 ip address 5.29.64.2 255.255.248.0
@@ -19,6 +23,7 @@ standby 30 preempt
 ip helper-address 5.29.75.101
 exit
 
+# Configuración de la VLAN 500, HSRP y DHCP Relay
 interface gi0/0.500
 encapsulation dot1Q 500
 ip address 5.29.75.34 255.255.255.224
@@ -28,6 +33,7 @@ standby 50 preempt
 ip helper-address 5.29.75.101
 exit
 
+# Configuración de la VLAN nativa 999 y redundancia HSRP
 interface gi0/0.999
 encapsulation dot1Q 999 native
 ip address 5.29.75.114 255.255.255.240
@@ -37,13 +43,16 @@ standby 99 preempt
 ip helper-address 5.29.75.101
 exit
 
+# Configuración del enlace hacia R3-DHCP
 interface gi0/0/0
 description Conectado hacia R3-DHCP
 ip address 5.29.75.102 255.255.255.252
 no shutdown
 exit
 
+# Configuración de la ruta predeterminada
 ip route 0.0.0.0 0.0.0.0 5.29.75.101
 
+# Guardamos la configuración realizada
 end
 write memory
