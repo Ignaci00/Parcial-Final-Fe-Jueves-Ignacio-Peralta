@@ -1,10 +1,12 @@
 SW4
-
+# Configuración inicial del switch SW4
 enable
 configure terminal
 no ip domain-lookup
 hostname SW4
 banner motd #Acceso restringido - Ignacio Peralta - 2026-0529#
+
+# Creación y asignación de nombres a las VLANs
 vlan 5
 name TI
 exit
@@ -17,6 +19,7 @@ vlan 7
 name Nativa
 exit
 
+# Configuración y seguridad de los puertos de los Access Points
 interface range FastEthernet0/2 - 3
 switchport mode access
 switchport access vlan 6
@@ -24,6 +27,7 @@ switchport nonegotiate
 spanning-tree bpduguard enable
 exit
 
+# Configuración del enlace troncal hacia SMC1
 interface GigabitEthernet0/1
 switchport mode trunk
 switchport trunk native vlan 7
@@ -33,6 +37,7 @@ ip dhcp snooping trust
 ip arp inspection trust
 exit
 
+# Configuración del puerto conectado al WLC
 interface GigabitEthernet0/2
 switchport mode access
 switchport access vlan 6
@@ -41,29 +46,25 @@ spanning-tree bpduguard enable
 ip arp inspection trust
 exit
 
+# Configuración de la interfaz de administración
 interface Vlan5
 ip address 5.29.75.94 255.255.255.224
 no shutdown
 exit
 
+# Configuración de la puerta de enlace predeterminada
 ip default-gateway 5.29.75.65
+
+# Desactivación de los puertos que no se utilizan
 interface range FastEthernet0/1 , FastEthernet0/4 - 24
 shutdown
 exit
 
-end
-write memory
-
-
-
-
-____________________
-____________________
-
-enable
-configure terminal
+# Activación de la protección DHCP Snooping
 ip dhcp snooping vlan 5-6
 no ip dhcp snooping information option
 ip dhcp snooping
+
+# Guardamos la configuración realizada
 end
 write memory
