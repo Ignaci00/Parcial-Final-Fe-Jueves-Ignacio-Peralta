@@ -1,10 +1,12 @@
 SMC1
-
+# Configuración inicial del switch multicapa SMC1
 enable
 configure terminal
 no ip domain-lookup
 hostname SMC1
 banner motd #Acceso restringido - Ignacio Peralta - 2026-0529#
+
+# Creación y asignación de nombres a las VLANs
 vlan 2
 name Servidores
 exit
@@ -29,6 +31,7 @@ vlan 7
 name Nativa
 exit
 
+# Configuración de usuarios y acceso remoto seguro mediante SSH
 ip domain-name itla.local
 username Admin secret Cisco123
 username 20260529 secret Cisco123
@@ -39,17 +42,20 @@ login local
 transport input ssh
 exit
 
+# Activación del enrutamiento y protección DHCP Snooping
 ip routing
 ip dhcp snooping vlan 2-6
 no ip dhcp snooping information option
 ip dhcp snooping
 
+# Configuración del enlace de capa 3 hacia R3-DHCP
 interface GigabitEthernet1/1/1
 no switchport
 ip address 5.29.75.98 255.255.255.252
 no shutdown
 exit
 
+# Configuración de EtherChannel mediante LACP hacia SW3
 interface range GigabitEthernet1/0/22 - 23
 switchport mode trunk
 switchport trunk native vlan 7
@@ -58,6 +64,7 @@ channel-group 2 mode active
 no shutdown
 exit
 
+# Configuración del enlace lógico Port-channel 2
 interface Port-channel2
 switchport mode trunk
 switchport trunk native vlan 7
@@ -65,6 +72,7 @@ switchport trunk allowed vlan 2-7
 no shutdown
 exit
 
+# Configuración del enlace troncal hacia SW4
 interface GigabitEthernet1/0/24
 switchport mode trunk
 switchport trunk native vlan 7
@@ -74,37 +82,45 @@ ip dhcp snooping trust
 ip arp inspection trust
 exit
 
+# Configuración del gateway y DHCP Relay para Servidores
 interface Vlan2
 ip address 5.29.74.129 255.255.255.128
 ip helper-address 5.29.75.97
 no shutdown
 exit
 
+# Configuración del gateway y DHCP Relay para Empleados
 interface Vlan3
 ip address 5.29.74.1 255.255.255.128
 ip helper-address 5.29.75.97
 no shutdown
 exit
 
+# Configuración del gateway y DHCP Relay para Finanzas
 interface Vlan4
 ip address 5.29.75.1 255.255.255.224
 ip helper-address 5.29.75.97
 no shutdown
 exit
 
+# Configuración del gateway y DHCP Relay para TI
 interface Vlan5
 ip address 5.29.75.65 255.255.255.224
 ip helper-address 5.29.75.97
 no shutdown
 exit
 
+# Configuración del gateway y DHCP Relay para WIFI
 interface Vlan6
 ip address 5.29.72.1 255.255.254.0
 ip helper-address 5.29.75.97
 no shutdown
 exit
 
+# Configuración de la ruta predeterminada hacia R3-DHCP
 ip route 0.0.0.0 0.0.0.0 5.29.75.97
+
+# Desactivación de los puertos que no se utilizan
 interface range GigabitEthernet1/0/1 - 21
 shutdown
 exit
@@ -113,19 +129,6 @@ interface range GigabitEthernet1/1/2 - 4
 shutdown
 exit
 
+# Guardamos la configuración realizada
 end
 write memory
-
-
-
-____________________
-____________________
-
-enable
-configure terminal
-ip dhcp snooping vlan 2-6
-no ip dhcp snooping information option
-ip dhcp snooping
-end
-write memory
-
